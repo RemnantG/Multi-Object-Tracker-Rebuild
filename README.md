@@ -69,7 +69,7 @@ printf "name\nMOT20-01\nMOT20-02\nMOT20-03\nMOT20-05\n" > data/gt/mot_challenge/
 Then make a fake "perfect tracker" from the answer key and score it:
 
 ```bash
-python benchmark/gt_to_mot.py
+python benchmark/converter.py
 python benchmark/evaluate.py
 ```
 
@@ -78,7 +78,7 @@ A perfect copy should get 100 for HOTA, IDF1 and MOTA. If it does, the setup is 
 ## Folders
 
 ```
-benchmark/     scripts for Part 1 (gt_to_mot.py, evaluate.py, more coming)
+benchmark/     scripts for Part 1 (converter.py, evaluate.py, more coming)
 data/          MOT20 dataset (not on GitHub)
 third_party/   TrackEval (not on GitHub)
 PROBLEMS.md    problems I ran into and how I fixed them

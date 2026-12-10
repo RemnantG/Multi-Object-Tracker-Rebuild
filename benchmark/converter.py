@@ -12,6 +12,7 @@ for s in seq:
 
     # print(gt)
     # keep only pedestrians (class 1) that are not ignored (flag 1)
+    # we only need pedestrians and ignore the non-pedestrians
     gt = gt[(gt[:, 6] == 1) & (gt[:, 7] == 1)]
 
 
