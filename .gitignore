@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Datasets, caches and outputs (large / regenerable)
+data/
+cache/
+outputs/
+
+# Third-party code (cloned separately, see README)
+third_party/
+
+# Model weights
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
