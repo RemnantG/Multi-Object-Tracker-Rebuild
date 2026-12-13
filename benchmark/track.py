@@ -57,8 +57,8 @@ def run_sequence(tracker, dets, n_frames):
 def main():
     tracker_name = sys.argv[1] if len(sys.argv) > 1 else "sort"
 
-    # training_sets = ["MOT20-01", "MOT20-02", "MOT20-03", "MOT20-05"]
-    training_sets = ["MOT20-01"]
+    training_sets = ["MOT20-01", "MOT20-02", "MOT20-03", "MOT20-05"]
+    # training_sets = ["MOT20-01"]
 
     for training_set in training_sets:
         image_dir = f"data/MOT20/train/{training_set}/img1"
