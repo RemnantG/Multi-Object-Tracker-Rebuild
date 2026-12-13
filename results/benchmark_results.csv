@@ -1,0 +1,6 @@
+tracker,sequence,detector,hota,idf1,mota,id_switches,ids,gt_ids,false_positives,fps_update,notes
+sort,MOT20-01,yolov8m conf0.1 imgsz1280,42.771,51.112,48.123,207,293,74,1574,1027.5,SORT defaults (max_age=1 min_hits=3 iou_threshold=0.3); all four sequences, one run
+sort,MOT20-02,yolov8m conf0.1 imgsz1280,35.304,43.204,44.843,1133,1507,270,10389,959.4,SORT defaults (max_age=1 min_hits=3 iou_threshold=0.3); all four sequences, one run
+sort,MOT20-03,yolov8m conf0.1 imgsz1280,37.116,51.732,53.314,2224,3496,702,21996,353.1,SORT defaults (max_age=1 min_hits=3 iou_threshold=0.3); all four sequences, one run
+sort,MOT20-05,yolov8m conf0.1 imgsz1280,21.822,26.713,33.473,5535,6902,1169,10763,371.9,SORT defaults (max_age=1 min_hits=3 iou_threshold=0.3); all four sequences, one run
+sort,COMBINED,yolov8m conf0.1 imgsz1280,29.616,37.355,40.765,9099,12198,2215,44722,470,SORT defaults (max_age=1 min_hits=3 iou_threshold=0.3); all four sequences, one run; combined fps = 8931 frames / 19.0 s of printed tracking times (approximate)
