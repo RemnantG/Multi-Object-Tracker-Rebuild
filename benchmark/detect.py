@@ -45,8 +45,8 @@ def main():
     device = pick_device()
     print("using device:", device)
 
-    # training_sets = ["MOT20-01", "MOT20-02", "MOT20-03", "MOT20-05"]
-    training_sets = ["MOT20-01"]
+    training_sets = ["MOT20-01", "MOT20-02", "MOT20-03", "MOT20-05"]
+    # training_sets = ["MOT20-01"]
 
     for training_set in training_sets:
         new_path = os.path.join(os.path.join("data/MOT20/train", training_set), "img1")
