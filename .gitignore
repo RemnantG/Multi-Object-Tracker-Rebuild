@@ -34,3 +34,10 @@ CLAUDE.md
 
 # raw run logs
 results/logs/
+
+# private Part 3 notes
+PART3_CHECKLIST.md
+PART3_DECISIONS.md
+
+# zip bundles made for Kaggle/Colab (they contain the caches)
+*.zip
