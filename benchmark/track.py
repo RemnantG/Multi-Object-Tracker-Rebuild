@@ -52,6 +52,29 @@ def get_tracker(name, setting=None):
         use_gpu = torch.cuda.is_available()
         from deep_sort_realtime.deepsort_tracker import DeepSort
         return DeepSort(max_age=30, n_init=3, embedder="mobilenet", embedder_gpu=use_gpu, half=False)
+    elif name == "strongsort":
+        # strongsort is deepsort made stronger: better appearance network (osnet), better matching
+        # like deepsort it cuts out every box and runs a network on it, so it needs the picture
+        # min_conf=0.1 and det_thresh=0.1 so it sees every box in the cache, like the others
+        # use_cmc=False: cmc is for cameras that move, the MOT20 cameras do not move,
+        #   and it would make every frame slower (it must be written in the notes of the results)
+        # the osnet weights are downloaded the first time it runs
+        import torch
+        from boxmot import StrongSort, StrongSortConfig, ReIDConfig
+        device = "cuda:0" if torch.cuda.is_available() else "cpu"
+        config = StrongSortConfig(min_conf=0.1, det_thresh=0.1, use_cmc=False)
+        return StrongSort(config, reid=ReIDConfig(device=device))
+    elif name == "deepocsort":
+        # the library version of Deep OC-SORT (BoxMOT), used as a reference to check my own version later
+        # deep oc-sort is oc-sort plus appearance: it cuts out every box and runs an osnet network on it
+        # so, like deepsort and strongsort, it needs the picture and is slow without a GPU
+        # det_thresh=0.1 so it sees every box in the cache, like the others (default is 0.5)
+        # use_cmc=False for the same reason as strongsort: the MOT20 cameras do not move
+        import torch
+        from boxmot import DeepOcSort, DeepOcSortConfig, ReIDConfig
+        device = "cuda:0" if torch.cuda.is_available() else "cpu"
+        config = DeepOcSortConfig(det_thresh=0.1, use_cmc=False)
+        return DeepOcSort(config, reid=ReIDConfig(device=device))
 
     raise ValueError("unknown tracker: " + name)
 
@@ -98,14 +121,24 @@ def run_sequence(tracker_name,tracker, dets, n_frames, image_dir=None):
                 print("  frame", frame, "of", n_frames, flush=True)
             continue
 
+        # strongsort and deepocsort also need the picture (read before the timer, like deepsort)
+        if tracker_name in ("strongsort", "deepocsort"):
+            image = cv2.imread(os.path.join(image_dir, f"{frame:06d}.jpg"))
+
         start = time.time()
         if tracker_name in ("ocsort", "bytetrack"):
             out = tracker.update(detections)
+        elif tracker_name in ("strongsort", "deepocsort"):
+            out = tracker.update(detections, image)
         elif tracker_name == "sort":
             out = tracker.update(detections[:,0:5])
 
         end = time.time()
         track_time += end - start
+
+        # these are slow too, so show that they are alive (outside the timer)
+        if tracker_name in ("strongsort", "deepocsort") and frame % 200 == 0:
+            print("  frame", frame, "of", n_frames, flush=True)
 
         # no tracks in this frame, nothing to write
         if len(out) == 0:
