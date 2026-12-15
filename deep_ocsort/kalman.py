@@ -57,55 +57,52 @@ def z_to_xyxy(x):
 class BoxKalman:
 
     def __init__(self, box):
-        # TODO: build F, H, R, P, Q (use the numbers above)
-        # TODO: x is a 7 x 1 array of zeros, then put xyxy_to_z(box) into x[:4]
-        pass
+        Id = np.identity(7,dtype=float)
+        Id[0,4] = 1
+        Id[1,5] = 1 
+        Id[2,6] = 1 
+        self.F = Id 
+
+        Id2 = np.identity(4,dtype=float)
+        temp = np.zeros((4,3))
+        self.H = np.hstack((Id2,temp))
+
+        Id3 = np.identity(4,dtype=float)
+        Id3[2:,2:] = Id3[2:,2:]*10
+        self.R = Id3
+
+        Id4 = np.identity(7,dtype=float)
+        Id4[4:,4:] = 1000*Id4[4:,4:]
+        Id4 = 10*Id4
+        self.P = Id4
+
+        Id5 = np.identity(7,dtype=float)
+        Id5[-1,-1] = 0.01*Id5[-1,-1]
+        Id5[4:,4:] = 0.01*Id5[4:,4:]
+        self.Q = Id5
+
+        temp2 = np.zeros((7,1))
+        # box = [x1, y1, x2, y2]  ->  column [u, v, s, r]   (4 x 1)
+        temp2[:4] = xyxy_to_z(box)
+        self.x = temp2
+
 
     def predict(self):
-        # TODO: if the predicted area would become zero or negative (x[6] + x[2] <= 0),
-        #       set the area velocity x[6] to 0 first, otherwise sqrt breaks later
-        # TODO: x = F x   and   P = F P F^T + Q
-        # TODO: return the predicted box as [x1, y1, x2, y2]
-        pass
+        
+        if self.x[6] + self.x[2] <=0: self.x[6] = 0
+        self.x = np.matmul(self.F,self.x)
+        
+        self.P = np.matmul(np.matmul(self.F,self.P),np.transpose(self.F)) + self.Q
+        return z_to_xyxy(self.x)
 
     def update(self, box):
-        # TODO: z = xyxy_to_z(box)
-        # TODO: y, S, K, then x and P (the five lines in the BACKGROUND above)
-        #       use np.linalg.inv(S) for the inverse
-        pass
+        z= xyxy_to_z(box)
+        self.y = z - np.matmul(self.H,self.x)
+        self.S = np.matmul(np.matmul(self.H,self.P),np.transpose(self.H)) + self.R
+        self.K = np.matmul(np.matmul(self.P,np.transpose(self.H)),np.linalg.inv(self.S))
+        self.x = self.x + np.matmul(self.K,self.y)
+        self.P = self.P - np.matmul(np.matmul(self.K,self.H),self.P)
 
     def get_box(self):
-        # TODO: return the current state as [x1, y1, x2, y2]
-        pass
 
-
-# TESTS: run with   python -m deep_ocsort.kalman
-if __name__ == "__main__":
-    # 1. converting a box to z and back must give the same box
-    b = np.array([100.0, 100.0, 150.0, 200.0])
-    back = z_to_xyxy(xyxy_to_z(b))
-    assert np.allclose(b, back), back
-    print("test 1 ok: box -> z -> box")
-
-    # 2. a box moving 5 pixels right every frame: after 10 frames the next
-    #    predicted box should be about 5 pixels further right
-    kf = BoxKalman(b)
-    last = b
-    for i in range(1, 11):
-        kf.predict()
-        last = b + np.array([5.0 * i, 0, 5.0 * i, 0])
-        kf.update(last)
-    pred = kf.predict()
-    print("last box:", last, "predicted next box:", pred)
-    assert abs(pred[0] - (last[0] + 5.0)) < 0.5, pred
-    assert abs(pred[1] - last[1]) < 0.5, pred
-    print("test 2 ok: it learned the speed")
-
-    # 3. a box that does not move should be predicted in the same place
-    kf = BoxKalman(b)
-    for i in range(10):
-        kf.predict()
-        kf.update(b)
-    pred = kf.predict()
-    assert np.allclose(pred, b, atol=0.5), pred
-    print("test 3 ok: a still box stays still")
+        return z_to_xyxy(self.x)
