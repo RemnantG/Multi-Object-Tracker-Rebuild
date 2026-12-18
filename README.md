@@ -24,7 +24,12 @@ Work in progress.
 - [x] SORT with `max_age=30` as a control (it matches OC-SORT)
 - [x] ByteTrack added (four sequences), DeepSORT added (MOT20-01 and 02 only, too slow on CPU)
 - [ ] StrongSORT, Deep OC-SORT added to `track.py` + final results table
-- [ ] Deep OC-SORT from scratch
+- [ ] Deep OC-SORT from scratch (branch `deep-ocsort-scratch`)
+  - [x] Kalman filter for boxes, with tests
+  - [x] IoU matching and Hungarian assignment, with tests
+  - [x] Plain SORT built from those two, with tests
+  - [x] My SORT scored on all four sequences: identical to the library SORT (HOTA 29.616, IDF1 37.355, 9,099 ID switches, 12,198 IDs)
+  - [ ] OC-SORT parts, appearance, ablation table
 
 ## Results so far
 
@@ -196,23 +201,36 @@ python benchmark/evaluate.py sort       # scores it with TrackEval (use the run 
 - `detect.py` and `track.py` have a `training_sets` list at the top of `main()`. It has all four sequences. For a quick test, use only `MOT20-01`.
 - TrackEval needs an output file for every sequence in the seqmap file. If only MOT20-01 is tracked, either track all four sequences or make a seqmap with just MOT20-01 while testing (then put the four names back).
 
+## Run the tests (Part 3)
+
+Run these from the main folder of the repo:
+
+```bash
+python -m tests.test_kalman
+python -m tests.test_association
+python -m tests.test_sort
+```
+
 ## Folders
 
 ```
 benchmark/     scripts for Part 1 (converter.py, evaluate.py, detect.py, track.py)
+deep_ocsort/   Part 3: my own tracker (kalman.py, association.py, sort.py)
+tests/         tests for the files in deep_ocsort/
 common/        helpers shared by both parts (mot_io.py: read the boxes, write the results)
 cache/         saved YOLO boxes (not on GitHub)
 results/       results table (benchmark_results.csv)
 data/          MOT20 dataset and tracker outputs (not on GitHub)
 third_party/   TrackEval and SORT (not on GitHub)
-PROBLEMS.md    problems I ran into and how I fixed them
+PROBLEMS.md    problems I ran into in Part 1 and how I fixed them
+PART3_PROBLEMS.md  the same for Part 3
 ```
 
 ## Tools used
 
 - [MOT20](https://motchallenge.net/data/MOT20/): crowded pedestrian videos with the correct answers
 - [TrackEval](https://github.com/JonathonLuiten/TrackEval): official scoring code for MOT
-- [BoxMOT](https://github.com/mikel-brostrom/boxmot): ready-made trackers (OC-SORT, ByteTrack, StrongSORT, Deep OC-SORT). installed (version 26.0.0), not added to `track.py` yet
+- [BoxMOT](https://github.com/mikel-brostrom/boxmot): ready-made trackers (OC-SORT, ByteTrack, StrongSORT, Deep OC-SORT). version 26.0.0; used for OC-SORT and ByteTrack. StrongSORT and Deep OC-SORT are written in `track.py` but not run yet
 - [SORT](https://github.com/abewley/sort): the first tracker, used as the baseline
 - [deep-sort-realtime](https://pypi.org/project/deep-sort-realtime/): DeepSORT (BoxMOT does not have it)
 - [supervision](https://github.com/roboflow/supervision): has a ByteTrack too, installed
