@@ -28,6 +28,12 @@ def get_tracker(name, setting=None):
         if setting is None:
             return Sort()
         return Sort(max_age=int(setting))
+    elif name == "ownsort":
+        # my own SORT from deep_ocsort/sort.py (Part 3), same defaults as the library SORT
+        from deep_ocsort.sort import Sort
+        if setting is None:
+            return Sort()
+        return Sort(max_age=int(setting))
     elif name == "ocsort":
         from boxmot import OcSort, OcSortConfig
         return OcSort(OcSortConfig(det_thresh=0.1, min_conf=0.1))
@@ -130,7 +136,7 @@ def run_sequence(tracker_name,tracker, dets, n_frames, image_dir=None):
             out = tracker.update(detections)
         elif tracker_name in ("strongsort", "deepocsort"):
             out = tracker.update(detections, image)
-        elif tracker_name == "sort":
+        elif tracker_name in ("sort", "ownsort"):
             out = tracker.update(detections[:,0:5])
 
         end = time.time()
@@ -166,6 +172,8 @@ def main():
     if setting is not None:
         if tracker_name == "sort":
             run_name = f"sort_age{setting}"
+        elif tracker_name == "ownsort":
+            run_name = f"ownsort_age{setting}"
         elif tracker_name == "bytetrack":
             run_name = f"bytetrack_thr{setting}"
 
